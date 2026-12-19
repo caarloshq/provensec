@@ -21,3 +21,8 @@ The files `skills/provensec-app/guides/idor.md` and
 (https://github.com/usestrix/strix), Copyright its contributors, licensed under the
 Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0). They were
 translated, condensed and modified. Changes are not endorsed by the original authors.
+
+
+## Security lifecycle update (1.1.0)
+
+The update incorporates original implementations and paraphrased methodology from [OWASP Secure Agent Playbook](https://github.com/OWASP/secure-agent-playbook), [OpenAI Codex Security](https://github.com/openai/codex-security), [Supabase Agent Skills](https://github.com/supabase/agent-skills), [NVIDIA SkillSpector](https://github.com/NVIDIA/SkillSpector), [Trail of Bits skills](https://github.com/trailofbits/skills) and [Trail of Bits Claude Code Config](https://github.com/trailofbits/claude-code-config). These are references for development-phase security, differential reviews, dependency inspection, RLS and tool trust. No code or literal prose was copied from these projects in this update. The optional Codex adapter uses the public [hook documentation](https://developers.openai.com/codex/hooks).

@@ -1,15 +1,19 @@
 ---
 name: provensec
-description: 'Security review where nothing is "secure" until proven. Routes to three tracks. App code at rest (provensec-app) finds leaked keys on disk and in git history with explicit coverage limits, insecure defaults and dangerous code patterns, with zero dependencies (Node and git only, nothing leaves the machine). Live app and API are tested by hand with a 43-item catalog and testing guides. Third-party skills are audited before install (provensec-skill-audit). Every candidate is unconfirmed until it survives three questions; every stage reports coverage, and what did not run is never shown as green. Use when asked to review an app''s security, look for leaked secrets, audit dependencies, check a skill, plugin or MCP before installing, or when a password, key or token shows up in chat or logs. Triggers "review the security", "is this exposed?", "did the key leak?", "is this skill safe?", "security audit". Not for UI, accessibility or general code quality.'
+description: 'Security review where nothing is "secure" until proven. Routes to three tracks. App code at rest (provensec-app) finds leaked keys on disk and in git history with explicit coverage limits, insecure defaults and dangerous code patterns, with zero dependencies (Node and git only, nothing leaves the machine). Live app and API are tested by hand with a 48-item catalog and testing guides. Third-party skills are audited before install (provensec-skill-audit). Every candidate is unconfirmed until it survives three questions; every stage reports coverage, and what did not run is never shown as green. Use during planning, development and review of security-sensitive changes, and when asked to review an app''s security, look for leaked secrets, audit dependencies, check a skill, plugin or MCP before installing, or when a password, key or token shows up in chat or logs. Triggers "review the security", "is this exposed?", "did the key leak?", "is this skill safe?", "security audit". Not for UI, accessibility or general code quality.'
 license: MIT
 metadata:
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # ProvenSec
 
 **Not secure until proven.** The rule behind everything here: "it is secure" is something
 a machine verifies, not something an agent feels. A scanner exit code describes its requested checks; a valid report describes its recorded evidence. Neither alone proves that a product is secure.
+
+## Security throughout development
+
+Load [lifecycle.md](lifecycle.md) for planning, implementation, differential review, pre-deployment and maintenance controls. ProvenSec is standalone; use its own routes and local scanners with your coding agent. The [optional Codex adapter](adapters/codex/README.md) adds contextual routing using a native hook.
 
 ## Route before reading
 

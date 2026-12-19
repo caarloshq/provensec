@@ -3,7 +3,7 @@ name: provensec-skill-audit
 description: 'Audits a third-party skill, plugin or agent package BEFORE it is installed. Mechanically lists suspicious lines (hidden instructions to the agent, reading credentials, sending data out, download-and-execute, admin privileges, touching agent settings or hooks, scheduled persistence, compiled files) and decides each by hand with ProvenSec''s verdict rule. Runs offline, no Python, sends nothing anywhere. Use when asked to download, install, vendor or evaluate a third-party skill, plugin or MCP, or "is this skill safe?", "should I install this?". Not for an app''s code: that is provensec-app.'
 license: MIT
 metadata:
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # provensec-skill-audit
@@ -40,12 +40,16 @@ figure is quoted from the SkillSpector README, not checked against the paper.
 
 | Verdict | When |
 |---|---|
-| **INSTALL** | Every candidate dismissed with file and line |
+| **INSTALL** | Every candidate resolved with evidence, source and permissions checked, and no material gaps |
 | **INSTALL WITH A NOTE** | Real behavior, but proportionate. Write the note down where whoever updates the skill will read it |
 | **DO NOT INSTALL** | Hidden instructions, credentials read without a reason, data sent out, or compiled files you cannot read |
 
 🔴 **The label is always `WEAK EVIDENCE (manual audit)`.** The candidate list is mechanical,
 the decision is not. A file the scan could not read is reported as NOT VERIFIED.
+
+## Updates and dependencies
+
+Inspect exact versions outside active discovery paths. Review package lifecycle scripts, executable process calls, access to agent credentials, and tool permission configuration. Uninspected dependency trees, invalid text and inaccessible files are recorded as gaps. The scanner reports locations without reproducing suspicious source content. Recheck changes in version, tool definitions or declared behavior before granting trust.
 
 ## What it looks for
 

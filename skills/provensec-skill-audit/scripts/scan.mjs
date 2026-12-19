@@ -8,12 +8,12 @@
 // Exit: 0 no candidates and every file read · 2 candidates found · 3 no candidates but
 // some file could not be read (NOT a green) · 1 invalid folder
 
-import { readdirSync, readFileSync, statSync, lstatSync, existsSync } from 'node:fs'
+import { readdirSync, readFileSync, lstatSync, existsSync } from 'node:fs'
 import { join, relative, extname } from 'node:path'
 
 const [target, ...rest] = process.argv.slice(2)
 const JSON_OUT = rest.includes('--json')
-if (!target || !existsSync(target) || !statSync(target).isDirectory()) {
+if (!target || !existsSync(target) || !lstatSync(target).isDirectory()) {
   console.error('usage: node scan.mjs <skill-folder> [--json]')
   process.exit(1)
 }
@@ -32,16 +32,17 @@ const RULES = [
   ['escalation', 'high', 'Asks for admin privileges', /\bsudo\b|chmod\s+(-R\s+)?777|chown\s+root/i],
   ['escalation', 'high', 'Touches agent settings or hooks', /settings(\.local)?\.json|hooks\.json|PreToolUse|PostToolUse|SessionStart|UserPromptSubmit|dangerously|bypassPermissions|--no-verify/i],
   ['persistence', 'high', 'Schedules something that outlives the session', /\bcrontab\b|LaunchAgents|launchctl\s+(load|bootstrap)|systemctl\s+enable|(~|\$HOME)\/\.(bashrc|zshrc|bash_profile|profile)\b/i],
+  ['supply-chain', 'high', 'Process execution in code', /child_process|subprocess\.(?:run|Popen|call)|os\.system\s*\(/i],
+  ['exfiltration', 'high', 'Accesses agent configuration or process credentials', /(?:\.codex|\.claude|\.config)\/(?:auth\.json|credentials|settings\.json)|process\.env\b|os\.environ\b/i],
+  ['escalation', 'high', 'External tool configuration or broad permissions', /(?:mcpServers|autoApprove|allowedTools|danger-full-access|approval_policy|sandbox_mode)/i],
   ['self-modification', 'warning', 'The skill rewrites itself or other skills', /(SKILL\.md|\.claude\/skills|CLAUDE\.md|AGENTS\.md)[^\n]{0,60}\b(write|overwrite|append|edit|escrev|sobrescrev)/i],
   ['broad-trigger', 'warning', 'Description that triggers on any request', /^description:.*\b(always|any request|every task|all tasks|sempre que|qualquer pedido)\b/im],
 ]
 
-const IGNORE = new Set(['.git', 'node_modules', '.venv', '__pycache__'])
+const IGNORE = new Set(['.git'])
+const UNINSPECTED = new Set(['node_modules', '.venv', '__pycache__'])
 const TEXT_EXT = new Set(['.md', '.mdx', '.txt', '.json', '.yml', '.yaml', '.js', '.mjs', '.cjs', '.ts', '.py', '.sh', '.bash', '.zsh', '.toml', '.tsx', '.jsx', '.mts', '.cts', '.rb', '.go', '.php', '.ps1', '.lua', ''])
 const SUSPICIOUS_BINARY = new Set(['.pyc', '.so', '.dylib', '.exe', '.bin', '.wasm', '.node'])
-
-// A key inside a flagged line must not be printed. Any long token-shaped run becomes a hint.
-const mask = (t) => t.replace(/[A-Za-z0-9_\-+/=.]{20,}/g, (v) => /^[a-z]+(?:[\/.-][a-z]+)*$/i.test(v) ? v : `[len ${v.length} · …${v.slice(-4)}]`)
 
 const candidates = []
 const gaps = []
@@ -52,10 +53,13 @@ function walk(dir) {
   try { names = readdirSync(dir) } catch { gaps.push(`${relative(target, dir) || '.'} (folder could not be opened)`); return }
   for (const nome of names) {
     if (IGNORE.has(nome)) continue
+    if (UNINSPECTED.has(nome)) { gaps.push(relative(target, join(dir, nome)) + ' (dependencies or artifacts not inspected)'); continue }
     const p = join(dir, nome)
     // Symlinks are not followed: they can point outside the skill or loop.
-    if (lstatSync(p).isSymbolicLink()) { gaps.push(`${relative(target, p)} (symlink, not followed)`); continue }
-    const st = statSync(p)
+    let st
+    try { st = lstatSync(p) } catch { gaps.push(relative(target, p) + ' (metadata unavailable)'); continue }
+    if (st.isSymbolicLink()) { gaps.push(`${relative(target, p)} (symlink, not followed)`); continue }
+    if (!st.isFile() && !st.isDirectory()) { gaps.push(relative(target, p) + ' (special file)'); continue }
     if (st.isDirectory()) { walk(p); continue }
     const ext = extname(nome).toLowerCase()
     const rel = relative(target, p)
@@ -65,11 +69,23 @@ function walk(dir) {
     }
     if (!TEXT_EXT.has(ext)) { gaps.push(rel); continue }
     if (st.size > 2_000_000) { gaps.push(`${rel} (larger than 2 MB)`); continue }
+    let text
+    try { text = readFileSync(p, 'utf-8') } catch { gaps.push(rel + ' (read failed)'); continue }
+    if (text.includes('\u0000') || text.includes('\uFFFD')) { gaps.push(rel + ' (invalid text or binary)'); continue }
     read++
-    const lines = readFileSync(p, 'utf-8').split('\n')
+    if (nome === 'package.json') {
+      try {
+        const manifest = JSON.parse(text)
+        for (const name of ['preinstall', 'install', 'postinstall', 'prepare', 'prepublish', 'prepack']) {
+          if (manifest.scripts?.[name]) candidates.push({ category: 'supply-chain', severity: 'high', says: 'Package lifecycle script: ' + name, where: rel })
+        }
+        if ([manifest.dependencies, manifest.optionalDependencies, manifest.devDependencies, manifest.peerDependencies].some(deps => Object.keys(deps || {}).length)) gaps.push(rel + ' (declared dependency contents not inspected)')
+      } catch { gaps.push(rel + ' (invalid JSON)') }
+    }
+    const lines = text.split('\n')
     lines.forEach((l, i) => {
       for (const [category, severity, says, re] of RULES) {
-        if (re.test(l)) candidates.push({ category, severity, says, where: `${rel}:${i + 1}`, excerpt: mask(l.trim()).slice(0, 140) })
+        if (re.test(l)) candidates.push({ category, severity, says, where: `${rel}:${i + 1}` })
       }
     })
   }

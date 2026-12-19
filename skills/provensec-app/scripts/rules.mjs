@@ -12,6 +12,7 @@
 export const SECRETS = [
   { id: 'private-key', severity: 'critical', says: 'Private key (SSH, TLS or signing) written in a file', re: /-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP |ENCRYPTED )?PRIVATE KEY-----/g },
   { id: 'supabase-service-role', severity: 'critical', says: 'Supabase admin key: bypasses every access rule in the database', re: /eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g, verify: (v) => jwtRole(v) === 'service_role' },
+  { id: 'supabase-secret-key', severity: 'critical', says: 'Supabase secret key with elevated access that bypasses RLS', re: /\bsb_secret_[A-Za-z0-9_-]{20,}\b/g },
   { id: 'stripe-live', severity: 'critical', says: 'Live Stripe secret key: moves money', re: /\b(?:sk|rk)_live_[A-Za-z0-9]{20,}\b/g },
   { id: 'aws-access-key', severity: 'critical', says: 'AWS access key', re: /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g },
   { id: 'github-token', severity: 'high', says: 'GitHub token', re: /\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{60,})\b/g },

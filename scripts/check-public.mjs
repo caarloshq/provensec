@@ -54,7 +54,7 @@ catch (e) { problems.push(`rule tests failed:\n${e.stdout}`) }
 
 // Report contract and history regressions are part of the public gate.
 try {
-  execFileSync('node', ['--test', join(ROOT, 'skills/provensec/scripts/validate-report.test.mjs'), join(ROOT, 'scripts/scanner-history.test.mjs')], { stdio: 'pipe' })
+  execFileSync('node', ['--test', join(ROOT, 'skills/provensec/scripts/validate-report.test.mjs'), join(ROOT, 'scripts/scanner-history.test.mjs'), join(ROOT, 'scripts/release-regressions.test.mjs')], { stdio: 'pipe' })
   execFileSync('node', [join(ROOT, 'skills/provensec/scripts/validate-report.mjs'), join(ROOT, 'skills/provensec/examples/audit-report.json')], { stdio: 'pipe' })
 } catch (e) { problems.push(`report/history checks failed:\n${e.stdout ?? ''}\n${e.stderr ?? ''}`) }
 

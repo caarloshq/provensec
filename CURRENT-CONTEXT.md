@@ -1,12 +1,18 @@
 # Current context — ProvenSec
 
-Updated: 2026-10-11
+Updated: 2026-12-19
 
 ## State
+
+Standalone 1.1.0 prepared in the local checkout: staged content, coverage gaps, modern Supabase secrets, configuration and supply-chain checks, third-party skill inspection, lifecycle guide, optional Codex routing and new regression tests. The VPS package remains external. [Release draft](releases/v1.1.0.md) and [release specification](specs/concluidas/002-standalone-security-release.md). Publication of v1.1.0 is authorized; confirm the remote release before marking it published.
+
 
 Implementation and local presentation committed in `507663b` on `main`. Evidence-led reviews include a report validator, bounded coverage, independent deep verification, stable finding identities and AI/MCP guidance. Quick scans remain available. README is a concise designer-oriented introduction with source attribution.
 
 ## Verification
+
+The 1.1.0 update passed 72 rule cases and 35 report/history/release tests. Independent review found and corrected staged environment and merge-only history gaps.
+
 
 23 report/history tests and 70 rule cases passed. Public checks passed for secrets, private references and links. Review fixed partial-history success, CLI symlink entry detection and inconsistent sandbox requirements for source-only review. Evidence: [completed specification](specs/concluidas/001-evidence-led-audits.md).
 

@@ -11,6 +11,7 @@ const jwt = (papel) => j('eyJhbGciOiJIUzI1NiJ9.', Buffer.from(JSON.stringify({ r
 const secretCases = {
   'private-key': [j('-----BEGIN ', 'OPENSSH PRIVATE KEY-----'), '-----BEGIN PUBLIC KEY-----'],
   'supabase-service-role': [jwt('service_role'), jwt('anon')],
+  'supabase-secret-key': [j('sb_', 'secret_', 'Q9rT6kZ2mN8yB4sV7uL3pC5w'), j('sb_', 'publishable_', 'Q9rT6kZ2mN8yB4sV7uL3pC5w')],
   'stripe-live': [j('sk_', 'live_', 'Ab3dEf6hIj9kLm2nOp5qRs8t'), j('pk_', 'live_', 'Ab3dEf6hIj9kLm2nOp5qRs8t')],
   'aws-access-key': [j('AKIA', 'Q7ZK3MT2WX9PL4RB'), j('AKIA', 'IOSFODNN7EXAMPLE')],
   'github-token': [j('ghp_', 'a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6q7R8'), 'ghp_curto'],

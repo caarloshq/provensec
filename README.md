@@ -12,7 +12,7 @@ ProvenSec brings together ideas from existing security skills and guides, adapte
 - **Third-party skills:** what they ask the agent to read, run or send before you install them.
 - **AI features and tools:** how they handle memory, user data, permissions and approved actions.
 
-Local scanners flag things to investigate. The agent checks the context and reports the evidence and gaps. For a deeper review, a separate agent verifies proposed findings.
+Local scanners cover the working tree, staging area, history, unsafe defaults, SQL and CI configuration, and package lifecycle scripts. ProvenSec operates independently with your coding agent. The agent checks the context and reports the evidence and gaps. For a deeper review, a separate agent verifies proposed findings.
 
 ## Built from shared knowledge
 
@@ -46,6 +46,6 @@ ProvenSec can miss issues and flag code that is safe. It helps organize security
 
 The scanners run locally. Optional dependency checks contact the npm registry only when requested. Agent reasoning follows the data policy of your AI runtime.
 
-[Checks and scope](skills/provensec/SKILL.md) · [Deep audits](skills/provensec/deep-audit.md) · [Report format](skills/provensec/report-format.md) · [Run the scanner](skills/provensec-app/SKILL.md)
+[Development lifecycle](skills/provensec/lifecycle.md) · [Optional Codex routing](skills/provensec/adapters/codex/README.md) · [Checks and scope](skills/provensec/SKILL.md) · [Deep audits](skills/provensec/deep-audit.md) · [Report format](skills/provensec/report-format.md) · [Run the scanner](skills/provensec-app/SKILL.md)
 
 MIT. Adapted Strix guides retain Apache 2.0. See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY.md).

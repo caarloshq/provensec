@@ -1,6 +1,6 @@
 # App findings catalog
 
-> **43 items, ordered from most to least severe.** The ruler for the order is not
+> **48 items.** The original 43 are ordered from most to least severe; the final five cover additional development and agent risks. The ruler for the order is not
 > frequency or opinion: it is **how much damage, for how much effort**. Level 0 is open
 > right now to anyone who has the URL. Level 4 needs someone who wants in.
 >
@@ -108,6 +108,18 @@ Needs someone who wants in. It hurts your wallet, reputation and time, and rarel
 
 ---
 
+## Development, supply chain and agent security
+
+| ID | Risk | Check | Control |
+|---|---|---|---|
+| **A44** | Compromised package or install script executes with project access | Review manifests, lockfiles, sources and install scripts | Pin and verify versions and integrity; isolate inspection |
+| **A45** | An updated skill or MCP changes instructions, destinations or permissions | Compare exact versions and tool definitions; test with hostile fixtures | Revalidate trust and restrict data, permissions and destinations |
+| **A46** | A patch fixes one entry point but regresses another | Review diff, affected callers, variants and test coverage | Verify original regression and adjacent behavior |
+| **A47** | CI runs untrusted contributions with privileged tokens | Inspect event triggers, token scopes, pinned actions and artifacts | Separate trust boundaries and minimize privilege |
+| **A48** | Incident persists after a credential or artifact is changed | Verify rotation, deployed version, logs, alerts and recovery | Contain, restore known artifacts and validate recurrence |
+
+See [lifecycle.md](lifecycle.md) for the corresponding review procedure.
+
 ## Where these came from
 
 The first 34 items came from deduplicating nine public videos and posts on securing
@@ -118,4 +130,6 @@ material did not cover.
 
 | Level | 0 | 1 | 2 | 3 | 4 | Total |
 |---|---|---|---|---|---|---|
-| Items | 5 | 7 | 7 | 9 | 15 | 43 |
+| Original items | 5 | 7 | 7 | 9 | 15 | 43 |
+
+The five additional controls above bring the catalog to 48.

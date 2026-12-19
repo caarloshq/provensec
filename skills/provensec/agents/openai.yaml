@@ -1,0 +1,6 @@
+interface:
+  display_name: ProvenSec
+  short_description: Evidence-led security checks for AI coding agents
+  default_prompt: Review the applicable security controls and report evidence and verification gaps.
+policy:
+  allow_implicit_invocation: true

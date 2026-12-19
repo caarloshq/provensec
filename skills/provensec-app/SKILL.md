@@ -3,7 +3,7 @@ name: provensec-app
 description: 'Mechanical security scan of an app''s code, with zero dependencies (Node and git only, nothing installed, nothing leaves the machine). Finds leaked keys and passwords on disk and in git history with explicit coverage limits (Stripe, AWS, Supabase service role, GitHub, OpenAI and 16 more formats), tracked .env files, insecure defaults (secret with a hardcoded fallback, CORS open to any origin, admin key shipped to the browser) and dangerous patterns (raw HTML on screen, SQL built from text, shell commands built from text). Vulnerable dependencies only with --dependencies, which contacts npm. A stage that did not run shows as ❌, never as green. Live app and API are tested by hand with the guides in guides/. Triggers "any secrets in the code?", "did a key leak?", "audit dependencies", "scan the repo", "review the app''s security". Not for servers or VPS.'
 license: MIT
 metadata:
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # provensec-app
@@ -18,7 +18,7 @@ node <this-skill-dir>/scripts/provensec-app.mjs [--dir <folder>]
 | Exit | Meaning |
 |---|---|
 | **0** | Everything ran and there are no critical or high candidates |
-| **1** | Some stage **did not fully run** (folder without git, git failed, or history capped by `--commits`). Declared gap, NOT a green |
+| **1** | Some stage **did not fully run** (folder without git, git failed, unreadable or oversized files, shallow history or history capped by `--commits`). Declared gap, NOT a green |
 | **2** | Critical or high candidates found |
 
 Options: `--dir <folder>` · `--full-history` · `--commits N` (default 400) ·
@@ -36,8 +36,10 @@ line a **candidate**, and every candidate goes through
 
 | Stage | How | Catalog items |
 |---|---|---|
-| Secrets on disk and in history | 21 key formats over current files and over added lines in `git log -p` for the folder, capped by `--commits` unless `--full-history` is set. A tracked `.env` is a finding by itself | A02, A05 |
+| Secrets on disk and in history | 22 key formats over current files and staged Git content and over added lines in `git log -p` for the folder, capped by `--commits` unless `--full-history` is set. A tracked `.env` is a finding by itself | A02, A05 |
 | Dangerous and insecure code | 14 rules over JavaScript and TypeScript files (Next.js, React, Vue, Svelte, Astro) | A02, A05, A11, A12, A14, A24, A27, A29, A35, A36, A38 |
+| Database and CI configuration | Four textual patterns for disabled RLS, security definer functions, privileged fork workflows and write-all tokens | A01, A47 |
+| Local supply chain | Lifecycle scripts and special dependency sources in npm manifests | A44 |
 | Vulnerable dependencies | `npm audit`, **only with `--dependencies`** | A28 |
 
 The rules live in [`scripts/rules.mjs`](scripts/rules.mjs), and their tests in
@@ -48,7 +50,11 @@ and one it **must not**. Changed a rule? Run:
 node <this-skill-dir>/scripts/rules.test.mjs
 ```
 
-The 43-item catalog is in [`../provensec/catalog.md`](../provensec/catalog.md).
+The 48-item catalog is in [`../provensec/catalog.md`](../provensec/catalog.md).
+
+## Scan completeness
+
+The working tree and Git index are both inspected for secrets, code, configuration and manifests. Read failures, text corruption in expected text, symbolic links and size limits are explicit gaps. Shallow or capped history cannot qualify for a complete scan. Binary and generated files are outside the textual scan. The local manifest checks do not inspect installed dependency contents; use the [lifecycle guide](../provensec/lifecycle.md) for context.
 
 ## Four design decisions, and why
 
